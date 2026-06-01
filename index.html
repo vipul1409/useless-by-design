@@ -1,0 +1,322 @@
+<!-- USELESS BY DESIGN — a 6-week inventive systems challenge tracker -->
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=VT323&family=IBM+Plex+Mono:ital,wght@0,400;0,500;0,600;1,400&display=swap');
+
+  :root{
+    --bg:#070b07;
+    --panel:#0c130c;
+    --panel-hi:#0f1a0f;
+    --phos:#5dff9b;       /* phosphor green */
+    --phos-dim:#2f7d52;
+    --amber:#ffcc66;      /* amber accent */
+    --magenta:#ff5dd2;    /* demoscene pop */
+    --cyan:#5de1ff;
+    --ink:#bfeccb;
+    --ink-dim:#6f9a7c;
+    --line:#1c2c1c;
+    --glow:0 0 6px rgba(93,255,155,.45);
+  }
+
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;background:var(--bg);}
+  .wrap{
+    font-family:'IBM Plex Mono',monospace;
+    color:var(--ink);
+    background:
+      radial-gradient(120% 80% at 50% -10%, rgba(93,255,155,.06), transparent 60%),
+      var(--bg);
+    min-height:100vh;
+    padding:28px 18px 64px;
+    position:relative;
+    overflow:hidden;
+  }
+  /* CRT scanlines + vignette */
+  .wrap::before{
+    content:"";position:fixed;inset:0;pointer-events:none;z-index:50;
+    background:repeating-linear-gradient(to bottom,
+      rgba(0,0,0,0) 0px, rgba(0,0,0,0) 2px,
+      rgba(0,0,0,.18) 3px, rgba(0,0,0,.18) 3px);
+    mix-blend-mode:multiply;
+  }
+  .wrap::after{
+    content:"";position:fixed;inset:0;pointer-events:none;z-index:51;
+    background:radial-gradient(130% 110% at 50% 45%, transparent 55%, rgba(0,0,0,.55) 100%);
+  }
+  @keyframes flick{0%,97%,100%{opacity:1}98%{opacity:.86}99%{opacity:.95}}
+  .screen{position:relative;z-index:2;max-width:860px;margin:0 auto;animation:flick 7s infinite;}
+  @media (prefers-reduced-motion:reduce){.screen{animation:none}}
+
+  /* boot reveal */
+  @keyframes boot{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  .boot{opacity:0;animation:boot .5s ease forwards;}
+
+  /* header */
+  .crumb{font-size:13px;letter-spacing:2px;color:var(--phos-dim);text-transform:uppercase;}
+  h1{
+    font-family:'VT323',monospace;
+    font-size:clamp(46px,11vw,92px);
+    line-height:.9;margin:6px 0 2px;color:var(--phos);
+    text-shadow:var(--glow);letter-spacing:1px;
+  }
+  .cursor{display:inline-block;width:.5ch;background:var(--phos);box-shadow:var(--glow);
+    animation:blink 1.05s steps(1) infinite;margin-left:.1ch;}
+  @keyframes blink{50%{opacity:0}}
+  .tag{color:var(--amber);font-size:15px;margin:8px 0 0;letter-spacing:.5px;}
+  .lede{color:var(--ink-dim);font-size:14.5px;line-height:1.6;margin:14px 0 0;max-width:640px;}
+
+  /* manifesto */
+  .manifesto{
+    border:1px solid var(--line);background:var(--panel);
+    margin:26px 0 8px;padding:16px 18px;border-radius:4px;
+    position:relative;
+  }
+  .manifesto h2{font-family:'VT323',monospace;font-size:26px;color:var(--cyan);margin:0 0 6px;letter-spacing:1px;}
+  .rules{list-style:none;margin:0;padding:0;display:grid;gap:7px;}
+  .rules li{font-size:13.5px;line-height:1.5;color:var(--ink);padding-left:22px;position:relative;}
+  .rules li::before{content:"▸";position:absolute;left:0;color:var(--magenta);}
+  .strike{color:var(--ink-dim);text-decoration:line-through;text-decoration-color:var(--magenta);}
+
+  /* progress */
+  .progbar{margin:24px 0 6px;}
+  .progbar .meta{display:flex;justify-content:space-between;font-size:12px;letter-spacing:1px;
+    text-transform:uppercase;color:var(--phos-dim);margin-bottom:6px;}
+  .track{height:14px;border:1px solid var(--line);background:#050805;border-radius:2px;overflow:hidden;}
+  .fill{height:100%;width:0;background:
+    repeating-linear-gradient(45deg,var(--phos) 0 8px,var(--phos-dim) 8px 16px);
+    box-shadow:var(--glow);transition:width .5s ease;}
+
+  /* week panels */
+  .weeks{margin-top:18px;display:grid;gap:12px;}
+  .wk{border:1px solid var(--line);background:var(--panel);border-radius:4px;overflow:hidden;transition:border-color .2s,background .2s;}
+  .wk:hover{border-color:var(--phos-dim);}
+  .wk.open{border-color:var(--phos-dim);background:var(--panel-hi);}
+  .wk.done{border-left:3px solid var(--phos);}
+  .wk-head{display:flex;align-items:center;gap:14px;padding:14px 16px;cursor:pointer;user-select:none;}
+  .num{font-family:'VT323',monospace;font-size:30px;color:var(--amber);min-width:54px;line-height:1;}
+  .num small{display:block;font-size:10px;font-family:'IBM Plex Mono';letter-spacing:2px;color:var(--phos-dim);}
+  .wk-titles{flex:1;min-width:0;}
+  .wk-title{font-family:'VT323',monospace;font-size:25px;color:var(--phos);line-height:1;letter-spacing:.5px;}
+  .wk-muscle{font-size:11.5px;color:var(--cyan);letter-spacing:1px;text-transform:uppercase;margin-top:4px;}
+  .chev{color:var(--ink-dim);font-size:18px;transition:transform .25s;}
+  .wk.open .chev{transform:rotate(90deg);color:var(--phos);}
+
+  .wk-body{display:none;padding:2px 16px 18px;border-top:1px dashed var(--line);}
+  .wk.open .wk-body{display:block;animation:boot .35s ease;}
+  .blk{margin:14px 0 0;}
+  .blk .lbl{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--phos-dim);margin-bottom:5px;}
+  .blk .lbl.twist{color:var(--magenta);}
+  .blk .lbl.dare{color:var(--amber);}
+  .blk p{margin:0;font-size:14px;line-height:1.6;color:var(--ink);}
+  .twistbox{border-left:2px solid var(--magenta);padding-left:12px;}
+  .darebox{border-left:2px solid var(--amber);padding-left:12px;}
+  .links{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;}
+  .links a{font-size:12px;color:var(--cyan);border:1px solid var(--line);padding:4px 9px;border-radius:3px;text-decoration:none;transition:.15s;}
+  .links a:hover{border-color:var(--cyan);background:rgba(93,225,255,.08);}
+
+  textarea{width:100%;margin-top:7px;background:#050805;border:1px solid var(--line);color:var(--ink);
+    font-family:'IBM Plex Mono';font-size:13px;line-height:1.5;border-radius:3px;padding:10px;resize:vertical;min-height:64px;}
+  textarea:focus{outline:none;border-color:var(--phos-dim);box-shadow:var(--glow);}
+
+  .wk-actions{display:flex;align-items:center;gap:10px;margin-top:14px;}
+  .markbtn{font-family:'IBM Plex Mono';font-size:12.5px;letter-spacing:1px;text-transform:uppercase;
+    background:transparent;color:var(--phos);border:1px solid var(--phos-dim);padding:8px 14px;border-radius:3px;cursor:pointer;transition:.15s;}
+  .markbtn:hover{background:rgba(93,255,155,.1);}
+  .wk.done .markbtn{background:var(--phos);color:#03130a;border-color:var(--phos);}
+  .saved{font-size:11px;color:var(--phos-dim);opacity:0;transition:opacity .3s;}
+  .saved.show{opacity:1;}
+
+  .foot{margin-top:30px;font-size:12px;color:var(--ink-dim);line-height:1.6;text-align:center;}
+  .foot .reset{color:var(--magenta);cursor:pointer;text-decoration:underline;}
+  .ascii{font-size:11px;color:var(--phos-dim);white-space:pre;line-height:1.1;margin-top:18px;opacity:.5;text-align:center;}
+</style>
+
+<div class="wrap">
+  <div class="screen">
+    <div class="boot" style="animation-delay:.05s">
+      <div class="crumb">~/learning/challenge $ run --mode=play</div>
+      <h1>USELESS<br>BY DESIGN<span class="cursor">&nbsp;</span></h1>
+      <div class="tag">A 6-week inventive-systems progression · build real things that don't need to exist</div>
+      <p class="lede">You're great at building systems that are correct, scalable, and justified. This challenge trains the opposite muscle: building things that are <em>clever, surprising, and gloriously impractical</em>. Same skills (Go, concurrency, storage internals) — pointed at delight instead of utility. Constraints are the engine.</p>
+    </div>
+
+    <div class="manifesto boot" style="animation-delay:.18s">
+      <h2>// the rules of the game</h2>
+      <ul class="rules">
+        <li>For six weeks, these three words are <span class="strike">forbidden</span>: <em>production-grade</em>, <em>scalable</em>, <em>business case</em>.</li>
+        <li>Every build must be <em>real and working</em> — the cleverness is genuine, only the purpose is silly.</li>
+        <li>The grade is <em>novelty &amp; delight</em>, not correctness or throughput. If it made someone laugh or go "wait, how?", you won.</li>
+        <li>Honour the <em>constraint twist</em> each week. The absurd limitation is not a bug — it's where the creativity comes from.</li>
+        <li>Write one honest line in the reflection box each week. That's the only deliverable that's mandatory.</li>
+      </ul>
+    </div>
+
+    <div class="progbar boot" style="animation-delay:.3s">
+      <div class="meta"><span>progress</span><span id="pcount">0 / 6 weeks shipped</span></div>
+      <div class="track"><div class="fill" id="fill"></div></div>
+    </div>
+
+    <div class="weeks boot" id="weeks" style="animation-delay:.4s"></div>
+
+    <div class="ascii boot" style="animation-delay:.5s">  ┌─┐ build · break · delight · repeat ┌─┐
+  └─┘   nothing here needs to exist   └─┘</div>
+
+    <div class="foot boot" style="animation-delay:.55s">
+      progress saves automatically across sessions · <span class="reset" id="reset">reset everything</span>
+    </div>
+  </div>
+</div>
+
+<script>
+const WEEKS = [
+  {
+    n:1, title:"The Useless Machine", muscle:"decoupling effort from utility",
+    brief:"Build something architecturally impressive whose sole purpose is delightfully pointless. A Raft-style cluster of goroutines that votes on what colour to print next. A job queue whose 'tasks' are compliments. A distributed system whose only output is one slowly-rendered frame of ASCII art.",
+    twist:"It must use a genuinely serious pattern you'd reach for at work — consensus, WAL, backpressure, a circuit breaker — applied to something that absolutely does not need it.",
+    done:"Someone watching it laughs (or says \"wait, why does this exist?\"), and you can explain the real mechanism behind it in one sentence.",
+    dare:"Give the machine a personality — logs that narrate its own pointless struggle in the first person.",
+    reflect:"What did it feel like to spend real engineering effort on something with no point? Where exactly did you flinch?",
+    links:[]
+  },
+  {
+    n:2, title:"Rules, Not Outcomes", muscle:"emergent / generative design",
+    brief:"Build a system where you write only simple local rules and the interesting global behaviour emerges. Skip plain Conway's Life — go for boids/flocking, an ant-colony pheromone forager, reaction-diffusion patterns, an L-system that grows plants, or a self-organising sandpile in your terminal.",
+    twist:"You may NOT directly code the thing you want to see. You only define rules + initial conditions, then let it run. Want a different result? Change the rules, never the output.",
+    done:"It produces something you didn't explicitly design and couldn't have predicted — and you've re-tuned the rules at least three times chasing a particular 'feel'.",
+    dare:"Run it live in the terminal and let a viewer perturb it (drop a seed, kill a cell) and watch the system recover or mutate.",
+    reflect:"Generative systems put you one level removed from the result. Did that feel like losing control — or a new kind of control?",
+    links:[{t:"Genuary (generative prompts)",u:"https://genuary.art/"},{t:"Shadertoy",u:"https://www.shadertoy.com/"}]
+  },
+  {
+    n:3, title:"The Tarpit", muscle:"radical constraint as creative fuel",
+    brief:"Invent a tiny esoteric language or a wildly constrained system of your own. A stack machine with 6 instructions. A language whose valid programs read as haiku. A key-value store that talks only over DNS TXT records. A database that persists state entirely in filenames.",
+    twist:"Pick ONE absurd constraint and treat it as sacred: \"no more than 8 instructions\", \"all state lives in the filesystem path\", \"the only data type is the prime number\". The constraint is the artwork.",
+    done:"You've written at least one non-trivial program/workload in your weird system that does something genuinely real despite the handicap.",
+    dare:"Make it Turing-complete and sketch the proof — or argue convincingly that it isn't, and why.",
+    reflect:"Constraints supposedly breed creativity. Did the limit feel like a cage, or a diving board?",
+    links:[{t:"esolangs.org wiki",u:"https://esolangs.org/wiki/Main_Page"},{t:"awesome-esolangs",u:"https://github.com/angrykoala/awesome-esolangs"},{t:"Code Golf SE",u:"https://codegolf.stackexchange.com/"}]
+  },
+  {
+    n:4, title:"Make the Machine Sing", muscle:"cross-modal translation",
+    brief:"Take something invisible happening inside a system and turn it into something you can hear or watch as art. Sonify LSM-tree compaction (each SSTable merge is a chord). Render an epoll event loop as a generative animation. Map your goroutine scheduler to a swarm. Turn Prometheus metrics into a piece of music.",
+    twist:"The output must be aesthetically intentional — not a debugging dashboard. You're building an instrument or a visual you'd actually want to watch or listen to for a full minute.",
+    done:"You have a 30–60s recording (audio or screen capture) you'd happily show someone with zero context, and it's genuinely pleasant or hypnotic.",
+    dare:"Drive it from real internals live — pipe actual compaction events or real metrics straight into the sound/visuals.",
+    reflect:"You've stared at these internals as text for years. What changed when you gave them a body?",
+    links:[{t:"Sonification examples",u:"https://sonification.de/"},{t:"p5.js",u:"https://p5js.org/"}]
+  },
+  {
+    n:5, title:"A System with a Soul", muscle:"designing for another person's delight",
+    brief:"Build a tiny interactive system with personality that surprises or charms a human. A terminal pet that reacts to your git commits. A CLI oracle that answers via a deliberately absurd distributed protocol. A creature whose moods are a real state machine. A toy two people can poke at over a socket.",
+    twist:"The charm must be backed by genuinely correct mechanics — a real FSM, an actor model, a CRDT. No faking personality with random(). The soul rides on solid internals.",
+    done:"You've shown it to one real human (family counts), they interacted with it unprompted for over a minute, and they reacted.",
+    dare:"Give it memory — it should behave differently based on its history with that specific person.",
+    reflect:"Designing for someone else's delight is different from designing to a spec. What did watching them teach you?",
+    links:[]
+  },
+  {
+    n:6, title:"The Demo", muscle:"synthesis + craft for its own sake",
+    brief:"In the demoscene tradition: build ONE ambitious artifact that weaves together threads from earlier weeks into a single self-running show. Pure craft, zero utility. It runs by itself, looks/sounds/feels impressive, and exists only to make people ask \"how?!\"",
+    twist:"Set a demoscene-style limit: the whole thing under 256 lines, or a single binary under 1 MB, or it must hold 60fps in a terminal, or zero external libraries. Pick one and make it the flex.",
+    done:"It runs start-to-finish unattended, you'd submit it to a 'wild' compo without embarrassment, and you've written a one-paragraph release note bragging about the trick inside.",
+    dare:"Actually ship it — post to a demoparty wild compo, r/esolangs, a 'Show HN', or a public gist, and let strangers react.",
+    reflect:"Six weeks ago you optimised for correctness and scale. Look back at Week 1. What's changed about how you decide what's worth building?",
+    links:[{t:"demoparty.net",u:"https://www.demoparty.net/"},{t:"pouet.net",u:"https://www.pouet.net/"},{t:"@party (Boston, Jun 2026)",u:"http://atparty-demoscene.net/"}]
+  }
+];
+
+// ---------- state + persistence ----------
+const KEY="useless-by-design-state-v1";
+let state={};        // { "1":{done:bool, reflection:str}, ... }
+let mem=false;       // fallback flag
+
+async function load(){
+  try{
+    const r = await window.storage.get(KEY);
+    state = r && r.value ? JSON.parse(r.value) : {};
+  }catch(e){ mem=true; state={}; }
+}
+async function save(){
+  try{ await window.storage.set(KEY, JSON.stringify(state)); }
+  catch(e){ mem=true; }
+}
+function wk(n){ return state[n] || (state[n]={done:false, reflection:""}); }
+
+// ---------- render ----------
+function render(){
+  const host=document.getElementById('weeks');
+  host.innerHTML='';
+  WEEKS.forEach(w=>{
+    const s=wk(w.n);
+    const el=document.createElement('div');
+    el.className='wk'+(s.done?' done':'');
+    el.innerHTML=`
+      <div class="wk-head" data-toggle="${w.n}">
+        <div class="num">${String(w.n).padStart(2,'0')}<small>WEEK</small></div>
+        <div class="wk-titles">
+          <div class="wk-title">${w.title}</div>
+          <div class="wk-muscle">muscle · ${w.muscle}</div>
+        </div>
+        <div class="chev">▶</div>
+      </div>
+      <div class="wk-body">
+        <div class="blk"><div class="lbl">the build</div><p>${w.brief}</p></div>
+        <div class="blk twistbox"><div class="lbl twist">⚡ constraint twist</div><p>${w.twist}</p></div>
+        <div class="blk"><div class="lbl">done when</div><p>${w.done}</p></div>
+        <div class="blk darebox"><div class="lbl dare">★ stretch dare</div><p>${w.dare}</p></div>
+        ${w.links.length?`<div class="blk"><div class="lbl">inspiration</div><div class="links">${w.links.map(l=>`<a href="${l.u}" target="_blank" rel="noopener">${l.t} ↗</a>`).join('')}</div></div>`:''}
+        <div class="blk"><div class="lbl">reflection — your one honest line</div>
+          <textarea data-reflect="${w.n}" placeholder="What surprised you? Where did you flinch?">${s.reflection.replace(/</g,'&lt;')}</textarea></div>
+        <div class="wk-actions">
+          <button class="markbtn" data-mark="${w.n}">${s.done?'✓ shipped':'mark shipped'}</button>
+          <span class="saved" data-saved="${w.n}">saved</span>
+        </div>
+      </div>`;
+    host.appendChild(el);
+  });
+  bind();
+  updateProgress();
+}
+
+function updateProgress(){
+  const total=WEEKS.length;
+  const done=WEEKS.filter(w=>wk(w.n).done).length;
+  document.getElementById('fill').style.width=(done/total*100)+'%';
+  document.getElementById('pcount').textContent=`${done} / ${total} weeks shipped`;
+}
+
+function flashSaved(n){
+  const el=document.querySelector(`[data-saved="${n}"]`);
+  if(!el)return; el.classList.add('show');
+  el.textContent = mem ? 'saved (this session)' : 'saved';
+  clearTimeout(el._t); el._t=setTimeout(()=>el.classList.remove('show'),1200);
+}
+
+function bind(){
+  document.querySelectorAll('[data-toggle]').forEach(h=>{
+    h.onclick=()=>h.closest('.wk').classList.toggle('open');
+  });
+  document.querySelectorAll('[data-mark]').forEach(b=>{
+    b.onclick=async(e)=>{
+      e.stopPropagation();
+      const n=b.getAttribute('data-mark'); const s=wk(n); s.done=!s.done;
+      await save(); render();
+      const reopened=document.querySelector(`[data-toggle="${n}"]`);
+      if(reopened) reopened.closest('.wk').classList.add('open');
+    };
+  });
+  document.querySelectorAll('[data-reflect]').forEach(t=>{
+    let to;
+    t.oninput=()=>{
+      const n=t.getAttribute('data-reflect'); wk(n).reflection=t.value;
+      clearTimeout(to); to=setTimeout(async()=>{ await save(); flashSaved(n); },500);
+    };
+  });
+}
+
+document.getElementById('reset').onclick=async()=>{
+  state={}; try{ await window.storage.delete(KEY); }catch(e){}
+  render();
+};
+
+(async()=>{ await load(); render(); })();
+</script>
